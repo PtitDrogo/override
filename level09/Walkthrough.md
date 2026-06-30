@@ -130,7 +130,7 @@ cat > /tmp/script.py
 
 Et euh ... Coup de chance ! L'offset etait exactement la valeur par default de `https://wiremask.eu/tools/buffer-overflow-pattern-generator/` - 200 !
 
-Cela nous ouvre donc un super shell, nous avons le droit a une commande, lets make it count
+Cela nous ouvre donc un prompt qui sera exec par system, on pourrait ouvrir un shell avec `bash` ou `/bin/sh`, mais autant direct avoir ce qu'on veut
 
 ```bash
 cat /home/users/end/.pass
