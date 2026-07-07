@@ -1,0 +1,52 @@
+#include <sys/ptrace.h>
+#include <sys/wait.h>
+#include <sys/ptrace.h>
+#include <sys/wait.h>
+#include <sys/prctl.h>
+#include <unistd.h>
+#include <stdio.h>
+#include <string.h>
+#include <signal.h>
+
+int main(void) {
+    int wait_status;
+    long syscall_number;
+    char shellcode_buf[128];
+    pid_t child_pid;
+
+    // Zero out the shellcode buffer
+    memset(shellcode_buf, 0, sizeof(shellcode_buf));
+
+    child_pid = fork();
+
+    if (child_pid == 0) {
+        // Child process: set up tracing and read shellcode from user
+        prctl(PR_SET_PDEATHSIG, 1);           // Die if parent dies
+        ptrace(PTRACE_TRACEME, 0, 0, 0);      // Let parent trace us
+        puts("Give me some shellcode, k");
+        gets(shellcode_buf);                   // Vulnerable: no bounds checking
+    } else {
+        // Parent process: monitor child for exec() syscalls
+        do {
+            wait(&wait_status);
+
+            // Check if child has exited normally or been killed by a signal
+            bool child_exited    = (wait_status & 0x7f) == 0;
+            bool child_signalled = '\0' < (char)(((wait_status & 0x7f) + 1) >> 1);
+            if (child_exited || child_signalled) {
+                puts("child is exiting...");
+                return 0;
+            }
+
+            // Read the syscall number from the child's registers (offset 0x2c = orig_eax)
+            syscall_number = ptrace(PTRACE_PEEKUSER, child_pid, 0x2c, 0);
+
+        } while (syscall_number != 11); // 11 = execve syscall
+
+        // Kill the child if it tries to call execve
+        puts("no exec() for you");
+        kill(child_pid, SIGKILL);
+    }
+
+    return 0;
+}

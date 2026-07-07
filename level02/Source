@@ -1,0 +1,58 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main(void) {
+    char username[100];
+    char password_input[100];
+    char real_password[41]; // 0x29 = 41 bytes
+    int bytes_read;
+    FILE *fp;
+
+    // Open the password file
+    fp = fopen("/home/users/level03/.pass", "r");
+    if (fp == NULL) {
+        fprintf(stderr, "ERROR: failed to open password file\n");
+        exit(1);
+    }
+
+    // Read exactly 41 bytes
+    bytes_read = (int)fread(real_password, 1, 41, fp);
+
+    // Strip newline
+    real_password[strcspn(real_password, "\n")] = '\0';
+
+    if (bytes_read != 41) {
+        fprintf(stderr, "ERROR: failed to read password file\n");
+        exit(1);
+    }
+    fclose(fp);
+
+    // Login prompt
+    puts("===== [ Secure Access System v1.0 ] =====");
+    puts("/***************************************\\");
+    puts("| You must login to access this system. |");
+    puts("\\**************************************/");
+
+    printf("--[ Username: ");
+    fgets(username, 100, stdin);
+    username[strcspn(username, "\n")] = '\0';
+
+    printf("--[ Password: ");
+    fgets(password_input, 100, stdin);
+    password_input[strcspn(password_input, "\n")] = '\0';
+
+    puts("*****************************************");
+
+    // Compare entered password against real password (41 bytes)
+    if (strncmp(real_password, password_input, 41) == 0) {
+        printf("Greetings, %s!\n", username);
+        system("/bin/sh");
+        return 0;
+    }
+
+    // ⚠️ FORMAT STRING VULNERABILITY
+    printf(username);  // username is printed directly — no format string!
+    puts(" does not have access!");
+    exit(1);
+}
