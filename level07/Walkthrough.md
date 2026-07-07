@@ -160,7 +160,7 @@ int store_number(int *storage) //This is an int !
         return 1;
     }
 
-    storage[index] = value; //Using the uint here for int pointer dereference.
+    storage[index] = value;
     return 0;
 }
 ```

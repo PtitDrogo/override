@@ -39,3 +39,14 @@ int main(void)
         return 1;
     }
 }
+
+int verify_user_name(void)
+{
+    printf("verifying username....\n\n");
+    return strncmp(a_user_name, "dat_wil", 7);
+}
+
+int verify_user_pass(char *password)
+{
+    return strncmp(password, "admin", 5);
+}
