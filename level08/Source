@@ -1,0 +1,62 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+#define BACKUP_DIR      "./backups/"
+#define LOG_PATH        "./backups/.log"
+#define BACKUP_DIR_LEN  10   // strlen("./backups/")
+#define DEST_BUF_SIZE   104
+
+int main(int argc, char *argv[]) {
+    char dest_path[DEST_BUF_SIZE];
+    char byte_buf;
+    int  dest_fd;
+    int  ch;
+
+    /* Validate arguments */
+    if (argc != 2) {
+        printf("Usage: %s filename\n", argv[0]);
+        // Note: original does not exit here — falls through
+    }
+
+    /* Open log file for writing */
+    FILE *log_file = fopen(LOG_PATH, "w");
+    if (log_file == NULL) {
+        printf("ERROR: Failed to open %s\n", LOG_PATH);
+        exit(1);
+    }
+    log_wrapper(log_file, "Starting back up: ", argv[1]);
+
+    /* Open source file for reading */
+    FILE *src_file = fopen(argv[1], "r");
+    if (src_file == NULL) {
+        printf("ERROR: Failed to open %s\n", argv[1]);
+        exit(1);
+    }
+
+    /* Build destination path: "./backups/<filename>" */
+    strncpy(dest_path, BACKUP_DIR, BACKUP_DIR_LEN + 1);  // copies 11 bytes incl. '\0'
+    strncat(dest_path, argv[1], sizeof(dest_path) - 1 - BACKUP_DIR_LEN);
+
+    /* Open destination file (create or truncate, rw-rw-r-- = 0664) */
+    dest_fd = open(dest_path, O_WRONLY | O_CREAT | O_TRUNC, 0664);
+    if (dest_fd < 0) {
+        printf("ERROR: Failed to open %s%s\n", BACKUP_DIR, argv[1]);
+        exit(1);
+    }
+
+    /* Copy source → destination one byte at a time */
+    while ((ch = fgetc(src_file)) != EOF) {
+        byte_buf = (char)ch;
+        write(dest_fd, &byte_buf, 1);
+    }
+
+    log_wrapper(log_file, "Finished back up ", argv[1]);
+
+    fclose(src_file);
+    close(dest_fd);
+
+    return 0;
+}
