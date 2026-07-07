@@ -1,0 +1,41 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+#define USERNAME_MAX 256
+#define PASSWORD_MAX 100
+#define BUFFER_SIZE  64
+
+char a_user_name[USERNAME_MAX];
+
+int verify_user_name(void);
+int verify_user_pass(char *password);
+
+int main(void)
+{
+    char password[BUFFER_SIZE];
+    int user_valid;
+    int pass_valid;
+
+    // Initialize password buffer to zeros
+    memset(password, 0, BUFFER_SIZE);
+
+    puts("********* ADMIN LOGIN PROMPT *********");
+    
+    printf("Enter Username: ");
+    fgets(a_user_name, USERNAME_MAX, stdin);
+    user_valid = verify_user_name();
+
+    if (user_valid == 0) {
+        puts("Enter Password: ");
+        fgets(password, PASSWORD_MAX, stdin);
+        pass_valid = verify_user_pass(password);
+        
+        // Always prints "nope" regardless of pass_valid value
+        puts("nope, incorrect password...\n");
+        return 1;
+    } else {
+        puts("nope, incorrect username...\n");
+        return 1;
+    }
+}
